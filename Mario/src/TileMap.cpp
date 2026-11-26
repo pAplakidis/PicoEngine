@@ -1,6 +1,9 @@
 #include "TileMap.h"
 
+#include <algorithm>
+#include <cmath>
 #include <sstream>
+
 #include "glm/gtc/matrix_transform.hpp"
 
 #include "Core/src/Util/Log.h"
@@ -107,6 +110,67 @@ TileMap::TileMap(const std::string &map)
   }
 }
 
+PicoEngine::AABB TileMap::GetTileAABB(unsigned int x, unsigned int y) const
+{
+  const glm::vec2 center{static_cast<float>(x), static_cast<float>(m_Height - 1 - y)};
+
+  constexpr glm::vec2 halfSize{0.5f, 0.5f};
+
+  return {center - halfSize, center + halfSize};
+}
+
+void TileMap::QueryAABBs(const PicoEngine::AABB &region, const std::function<void(const PicoEngine::AABB &)> &callback) const
+{
+  if (!m_TileSet || m_Width == 0 || m_Height == 0)
+    return;
+
+  // Convert the world-space region into candidate tile indices.
+  // Include a small amount of extra coverage at cell boundaries.
+  const int minCol = static_cast<int>(std::floor(region.min.x - 0.5f));
+  const int maxCol = static_cast<int>(std::ceil(region.max.x + 0.5f));
+
+  // TileMap rows are top-to-bottom, while world Y increases upward.
+  const float topRowWorldY = static_cast<float>(m_Height - 1);
+
+  const int minRow = static_cast<int>(std::floor(topRowWorldY - region.max.y - 0.5f));
+  const int maxRow = static_cast<int>(std::ceil(topRowWorldY - region.min.y + 0.5f));
+
+  // Clamp the candidate range to valid map coordinates.
+  const int startX = std::max(0, minCol);
+  const int endX = std::min(static_cast<int>(m_Width) - 1, maxCol);
+
+  const int startY = std::max(0, minRow);
+  const int endY = std::min(static_cast<int>(m_Height) - 1, maxRow);
+
+  if (startX > endX || startY > endY)
+    return;
+
+  for (int y = startY; y <= endY; ++y)
+  {
+    for (int x = startX; x <= endX; ++x)
+    {
+      const TileType tile = GetTile(static_cast<unsigned int>(x), static_cast<unsigned int>(y));
+
+      if (tile == TileType::Empty)
+        continue;
+
+      const TileCollisionType collision = m_TileSet->GetCollisionType(tile);
+
+      // OneWay and None are intentionally ignored for now.
+      if (collision != TileCollisionType::Solid)
+        continue;
+
+      const PicoEngine::AABB tileBounds = GetTileAABB(static_cast<unsigned int>(x), static_cast<unsigned int>(y));
+
+      // Only emit AABBs that intersect the query region.
+      if (!tileBounds.Intersects(region))
+        continue;
+
+      callback(tileBounds);
+    }
+  }
+}
+
 void TileMap::Render(PicoEngine::Renderer2D &renderer, const TileSet &tileSet) const
 {
   for (unsigned int y = 0; y < m_Height; y++)
@@ -121,6 +185,31 @@ void TileMap::Render(PicoEngine::Renderer2D &renderer, const TileSet &tileSet) c
       auto tileTexture = tileSet.GetTile(tileType);
       glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(static_cast<float>(x), static_cast<float>(m_Height - 1 - y), 0.0f));
       renderer.DrawQuad(transform, *tileTexture);
+    }
+  }
+}
+
+void TileMap::RenderCollisionDebug(PicoEngine::Renderer2D &renderer) const
+{
+  if (!m_TileSet)
+    return;
+
+  for (unsigned int y = 0; y < m_Height; ++y)
+  {
+    for (unsigned int x = 0; x < m_Width; ++x)
+    {
+      const TileType tile = GetTile(x, y);
+
+      if (tile == TileType::Empty)
+        continue;
+
+      if (m_TileSet->GetCollisionType(tile) !=
+          TileCollisionType::Solid)
+        continue;
+
+      const PicoEngine::AABB tileBounds = GetTileAABB(x, y);
+
+      renderer.DrawAABB(tileBounds, Vec4{0.2f, 0.8f, 1.0f, 1.0f});
     }
   }
 }

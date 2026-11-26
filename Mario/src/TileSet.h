@@ -63,16 +63,29 @@ class TileSet
 public:
   TileSet() = default;
 
-  void AddTile(TileType type, std::shared_ptr<PicoEngine::SubTexture2D> texture)
+  void AddTile(TileType type, std::shared_ptr<PicoEngine::SubTexture2D> texture, TileCollisionType collision = TileCollisionType::None)
   {
-    m_Tiles[type] = texture;
+    m_Tiles[type] = {std::move(texture), collision};
   }
 
-  std::shared_ptr<PicoEngine::SubTexture2D> GetTile(TileType type) const
+  const TileDefinition &GetDefinition(TileType type) const
   {
     return m_Tiles.at(type);
   }
 
+  std::shared_ptr<PicoEngine::SubTexture2D> GetTile(TileType type) const
+  {
+    return GetDefinition(type).texture;
+  }
+
+  TileCollisionType GetCollisionType(TileType type) const
+  {
+    if (type == TileType::Empty)
+      return TileCollisionType::None;
+
+    return GetDefinition(type).collisionType;
+  }
+
 private:
-  std::unordered_map<TileType, std::shared_ptr<PicoEngine::SubTexture2D>> m_Tiles;
+  std::unordered_map<TileType, TileDefinition> m_Tiles;
 };

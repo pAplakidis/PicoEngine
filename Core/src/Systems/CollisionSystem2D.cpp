@@ -65,21 +65,27 @@ namespace PicoEngine
   {
     SweepResult2D closestHit;
 
-    // retrieve the moving collider
     const auto &transform = registry.get<TransformComponent>(movingEntity);
     const auto &collider = registry.get<BoxCollider2DComponent>(movingEntity);
 
-    // triggers do not participate in blocking.
     if (collider.IsTrigger())
       return closestHit;
 
     const AABB movingBounds = CalculateAABB(transform, collider);
 
+    // Broad-phase bounding box covering Mario's entire movement.
+    const AABB sweptRegion{
+        glm::min(movingBounds.min, movingBounds.min + displacement),
+        glm::max(movingBounds.max, movingBounds.max + displacement)};
+
+    // ------------------------------------
+    // 1. Query ECS static colliders
+    // ------------------------------------
+
     auto view = registry.view<TransformComponent, BoxCollider2DComponent>();
 
     for (auto otherEntity : view)
     {
-      // never collide with ourselves
       if (otherEntity == movingEntity)
         continue;
 
@@ -87,22 +93,20 @@ namespace PicoEngine
       if (otherCollider.IsTrigger())
         continue;
 
-      // a collider without a rigid body is static
-      const auto &otherBody = registry.try_get<RigidBody2DComponent>(otherEntity);
+      const auto *otherBody = registry.try_get<RigidBody2DComponent>(otherEntity);
       if (otherBody && otherBody->GetBodyType() != BodyType::Static)
         continue;
 
       const auto &otherTransform = view.get<TransformComponent>(otherEntity);
+
       const AABB obstacleBounds = CalculateAABB(otherTransform, otherCollider);
+      if (!obstacleBounds.Intersects(sweptRegion))
+        continue;
 
-      // reuse the pure geometric collision test
       const SweepResult2D hit = SweepAABB(movingBounds, obstacleBounds, displacement);
-
-      // keep the earliest collision along the path
       if (!hit.Hit)
         continue;
 
-      // A blocking collision must oppose the attempted movement.
       if (glm::dot(displacement, hit.Normal) >= 0.0f)
         continue;
 
@@ -110,6 +114,27 @@ namespace PicoEngine
         closestHit = hit;
     }
 
+    // ------------------------------------
+    // 2. Query TileMap static colliders
+    // ------------------------------------
+
+    if (m_StaticCollisionProvider)
+    {
+      m_StaticCollisionProvider->QueryAABBs(sweptRegion, [&](const AABB &obstacle)
+                                            {
+            const SweepResult2D hit = SweepAABB(movingBounds, obstacle, displacement);
+
+            if (!hit.Hit)
+              return;
+
+            if (glm::dot(displacement, hit.Normal) >= 0.0f)
+              return;
+
+            if (!closestHit.Hit || hit.Time < closestHit.Time)
+              closestHit = hit; });
+    }
+
     return closestHit;
   }
+
 }

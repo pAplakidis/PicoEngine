@@ -4,6 +4,7 @@
 #include <entt/entt.hpp>
 
 #include "Physics/CollisionContact2D.h"
+#include "Physics/IStaticCollisionProvider2D.h"
 
 namespace PicoEngine
 {
@@ -16,7 +17,13 @@ namespace PicoEngine
 
     SweepResult2D SweepStatic(entt::registry &registry, entt::entity movingEntity, const glm::vec2 &displacement) const;
 
+    void SetStaticCollisionProvider(const IStaticCollisionProvider2D *provider)
+    {
+      m_StaticCollisionProvider = provider;
+    }
+
   private:
     std::vector<CollisionContact2D> m_Contacts;
+    const IStaticCollisionProvider2D *m_StaticCollisionProvider = nullptr;
   };
 }

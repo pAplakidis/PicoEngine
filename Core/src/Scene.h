@@ -34,6 +34,11 @@ namespace PicoEngine
 
     void RenderCollisionDebug(Renderer2D &renderer, const RendererDebugSettings &settings);
 
+    void SetStaticCollisionProvider(const IStaticCollisionProvider2D *provider)
+    {
+      m_CollisionSystem.SetStaticCollisionProvider(provider);
+    }
+
     AnimationSystem &GetAnimationSystem() { return m_AnimationSystem; }
     CollisionSystem2D &GetCollisionSystem() { return m_CollisionSystem; }
     PhysicsWorld2D GetPhysicsWorld() { return m_PhysicsWorld; }

@@ -140,32 +140,35 @@ public:
     // TODO: make collidable
     constexpr glm::vec2 TileSize{16.0f, 16.0f};
 
-    m_TileSet.AddTile(TileType::GroundTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 0}, TileSize));
-    m_TileSet.AddTile(TileType::GroundFill, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 1}, TileSize));
-    m_TileSet.AddTile(TileType::GroundLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize));
-    m_TileSet.AddTile(TileType::GroundRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 1}, TileSize));
+    m_TileSet.AddTile(TileType::GroundTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 0}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::GroundFill, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 1}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::GroundLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize)), TileCollisionType::Solid;
+    m_TileSet.AddTile(TileType::GroundRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 1}, TileSize), TileCollisionType::Solid);
 
-    m_TileSet.AddTile(TileType::Brick, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize));
-    m_TileSet.AddTile(TileType::QuestionBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_ItemsSpriteSheet, {0, 4}, TileSize));
-    m_TileSet.AddTile(TileType::UsedBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 2}, TileSize));
-    m_TileSet.AddTile(TileType::SolidBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 0}, TileSize));
-    m_TileSet.AddTile(TileType::HiddenBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {4, 3}, TileSize));
+    m_TileSet.AddTile(TileType::Brick, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize), TileCollisionType::OneWay);
+    m_TileSet.AddTile(TileType::QuestionBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_ItemsSpriteSheet, {0, 4}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::UsedBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 2}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::SolidBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 0}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::HiddenBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {4, 3}, TileSize), TileCollisionType::None);
 
-    m_TileSet.AddTile(TileType::PipeTopLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 3}, TileSize));
-    m_TileSet.AddTile(TileType::PipeTopRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 3}, TileSize));
-    m_TileSet.AddTile(TileType::PipeBodyLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 4}, TileSize));
-    m_TileSet.AddTile(TileType::PipeBodyRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 4}, TileSize));
+    m_TileSet.AddTile(TileType::PipeTopLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 3}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::PipeTopRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 3}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::PipeBodyLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 4}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::PipeBodyRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 4}, TileSize), TileCollisionType::Solid);
 
-    m_TileSet.AddTile(TileType::StairBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 3}, TileSize));
-    m_TileSet.AddTile(TileType::Platform, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {10, 3}, TileSize));
+    m_TileSet.AddTile(TileType::StairBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 3}, TileSize), TileCollisionType::Solid);
+    m_TileSet.AddTile(TileType::Platform, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {10, 3}, TileSize), TileCollisionType::OneWay);
 
-    m_TileSet.AddTile(TileType::FlagPole, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {10, 3}, TileSize));
-    m_TileSet.AddTile(TileType::FlagTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {9, 3}, TileSize));
-    m_TileSet.AddTile(TileType::CastleBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 6}, TileSize));
+    m_TileSet.AddTile(TileType::FlagPole, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {10, 3}, TileSize), TileCollisionType::None);
+    m_TileSet.AddTile(TileType::FlagTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {9, 3}, TileSize), TileCollisionType::None);
+    m_TileSet.AddTile(TileType::CastleBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 6}, TileSize), TileCollisionType::Solid);
 
-    m_TileSet.AddTile(TileType::Cloud, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 7}, TileSize));
-    m_TileSet.AddTile(TileType::Bush, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 6}, TileSize));
-    m_TileSet.AddTile(TileType::Hill, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 5}, TileSize));
+    m_TileSet.AddTile(TileType::Cloud, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 7}, TileSize), TileCollisionType::None);
+    m_TileSet.AddTile(TileType::Bush, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 6}, TileSize), TileCollisionType::None);
+    m_TileSet.AddTile(TileType::Hill, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {3, 5}, TileSize), TileCollisionType::None);
+
+    m_TileMap.SetTileSet(m_TileSet);
+    m_Scene.SetStaticCollisionProvider(&m_TileMap);
   }
 
   void OnAttach() override
@@ -275,7 +278,13 @@ public:
 
     m_TileMap.Render(m_Renderer2D, m_TileSet); // TODO: this should be inside Scene
     m_Scene.Render(m_Renderer2D);
+
+    // TODO:
+    // if (m_DebugSettings.ShowColliders)
+    // {
     m_Scene.RenderCollisionDebug(m_Renderer2D, m_DebugSettings);
+    m_TileMap.RenderCollisionDebug(m_Renderer2D);
+    // }
 
     m_Renderer2D.EndScene();
 
