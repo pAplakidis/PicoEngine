@@ -119,55 +119,100 @@ PicoEngine::AABB TileMap::GetTileAABB(unsigned int x, unsigned int y) const
   return {center - halfSize, center + halfSize};
 }
 
-void TileMap::QueryAABBs(const PicoEngine::AABB &region, const std::function<void(const PicoEngine::AABB &)> &callback) const
+void TileMap::RebuildCollisionGeometry()
 {
+  m_CollisionRects.clear();
+
   if (!m_TileSet || m_Width == 0 || m_Height == 0)
     return;
 
-  // Convert the world-space region into candidate tile indices.
-  // Include a small amount of extra coverage at cell boundaries.
-  const int minCol = static_cast<int>(std::floor(region.min.x - 0.5f));
-  const int maxCol = static_cast<int>(std::ceil(region.max.x + 0.5f));
+  // Tracks cells that have already been assigned to a collider.
+  std::vector<bool> visited(m_Width * m_Height, false);
 
-  // TileMap rows are top-to-bottom, while world Y increases upward.
-  const float topRowWorldY = static_cast<float>(m_Height - 1);
-
-  const int minRow = static_cast<int>(std::floor(topRowWorldY - region.max.y - 0.5f));
-  const int maxRow = static_cast<int>(std::ceil(topRowWorldY - region.min.y + 0.5f));
-
-  // Clamp the candidate range to valid map coordinates.
-  const int startX = std::max(0, minCol);
-  const int endX = std::min(static_cast<int>(m_Width) - 1, maxCol);
-
-  const int startY = std::max(0, minRow);
-  const int endY = std::min(static_cast<int>(m_Height) - 1, maxRow);
-
-  if (startX > endX || startY > endY)
-    return;
-
-  for (int y = startY; y <= endY; ++y)
+  const auto index = [this](unsigned int x, unsigned int y)
   {
-    for (int x = startX; x <= endX; ++x)
+    return y * m_Width + x;
+  };
+
+  const auto isAvailableSolid = [&](unsigned int x, unsigned int y)
+  {
+    if (x >= m_Width || y >= m_Height)
+      return false;
+
+    if (visited[index(x, y)])
+      return false;
+
+    const TileType tile = GetTile(x, y);
+
+    return tile != TileType::Empty && m_TileSet->GetCollisionType(tile) == TileCollisionType::Solid;
+  };
+
+  for (unsigned int y = 0; y < m_Height; ++y)
+  {
+    for (unsigned int x = 0; x < m_Width; ++x)
     {
-      const TileType tile = GetTile(static_cast<unsigned int>(x), static_cast<unsigned int>(y));
-
-      if (tile == TileType::Empty)
+      if (!isAvailableSolid(x, y))
         continue;
 
-      const TileCollisionType collision = m_TileSet->GetCollisionType(tile);
+      // 1. Extend horizontally.
+      unsigned int width = 1;
 
-      // OneWay and None are intentionally ignored for now.
-      if (collision != TileCollisionType::Solid)
-        continue;
+      while (width < m_Width - x && isAvailableSolid(x + width, y))
+      {
+        ++width;
+      }
 
-      const PicoEngine::AABB tileBounds = GetTileAABB(static_cast<unsigned int>(x), static_cast<unsigned int>(y));
+      // 2. Extend vertically while the entire row is solid.
+      unsigned int height = 1;
 
-      // Only emit AABBs that intersect the query region.
-      if (!tileBounds.Intersects(region))
-        continue;
+      while (height < m_Height - y)
+      {
+        bool rowIsSolid = true;
 
-      callback(tileBounds);
+        for (unsigned int dx = 0; dx < width; ++dx)
+        {
+          if (!isAvailableSolid(x + dx, y + height))
+          {
+            rowIsSolid = false;
+            break;
+          }
+        }
+
+        if (!rowIsSolid)
+          break;
+
+        ++height;
+      }
+
+      // 3. Mark all merged cells as visited.
+      for (unsigned int dy = 0; dy < height; ++dy)
+      {
+        for (unsigned int dx = 0; dx < width; ++dx)
+        {
+          visited[index(x + dx, y + dy)] = true;
+        }
+      }
+
+      // 4. Convert tile coordinates into world-space bounds.
+      // Remember: TileMap Y increases downward,
+      // while world Y increases upward.
+
+      const PicoEngine::AABB topLeft = GetTileAABB(x, y);
+      const PicoEngine::AABB bottomRight = GetTileAABB(x + width - 1, y + height - 1);
+      const PicoEngine::AABB merged{{topLeft.min.x, bottomRight.min.y}, {bottomRight.max.x, topLeft.max.y}};
+      m_CollisionRects.push_back(merged);
     }
+  }
+}
+
+void TileMap::QueryAABBs(const PicoEngine::AABB &region, const std::function<void(const PicoEngine::AABB &)> &callback) const
+{
+  for (const auto &bounds : m_CollisionRects)
+  {
+    if (!bounds.Intersects(region))
+      continue;
+
+    callback(bounds);
   }
 }
 
@@ -191,25 +236,8 @@ void TileMap::Render(PicoEngine::Renderer2D &renderer, const TileSet &tileSet) c
 
 void TileMap::RenderCollisionDebug(PicoEngine::Renderer2D &renderer) const
 {
-  if (!m_TileSet)
-    return;
-
-  for (unsigned int y = 0; y < m_Height; ++y)
+  for (const auto &bounds : m_CollisionRects)
   {
-    for (unsigned int x = 0; x < m_Width; ++x)
-    {
-      const TileType tile = GetTile(x, y);
-
-      if (tile == TileType::Empty)
-        continue;
-
-      if (m_TileSet->GetCollisionType(tile) !=
-          TileCollisionType::Solid)
-        continue;
-
-      const PicoEngine::AABB tileBounds = GetTileAABB(x, y);
-
-      renderer.DrawAABB(tileBounds, Vec4{0.2f, 0.8f, 1.0f, 1.0f});
-    }
+    renderer.DrawAABB(bounds, Vec4{0.2f, 0.8f, 1.0f, 1.0f});
   }
 }

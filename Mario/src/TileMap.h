@@ -30,8 +30,10 @@ public:
   void SetTileSet(const TileSet &tileSet)
   {
     m_TileSet = &tileSet;
+    RebuildCollisionGeometry();
   }
 
+  void RebuildCollisionGeometry();
   void QueryAABBs(const PicoEngine::AABB &region, const std::function<void(const PicoEngine::AABB &)> &callback) const override;
 
 private:
@@ -39,4 +41,5 @@ private:
   unsigned int m_Height = 0;
   std::vector<TileID> m_Tiles;
   const TileSet *m_TileSet = nullptr; // Non-owning
+  std::vector<PicoEngine::AABB> m_CollisionRects;
 };
