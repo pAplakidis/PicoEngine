@@ -1,5 +1,7 @@
 #include "Scene.h"
 
+#include <algorithm>
+
 #include "Component/TagComponent.h"
 #include "Component/TransformComponent.h"
 #include "Component/SpriteRendererComponent.h"
@@ -19,33 +21,39 @@ namespace PicoEngine
 
   void Scene::OnUpdate(float deltaTime)
   {
+    // 1. Update gameplay scripts
     auto view = m_Registry.view<ScriptComponent>();
 
     for (auto entityHandle : view)
     {
       Entity entity(entityHandle, this);
-
-      // TODO: move to scripting system class
-      // update scripting component
-      auto &script = m_Registry.get<ScriptComponent>(entityHandle);
+      auto &script = view.get<ScriptComponent>(entityHandle);
       if (!script.IsInitialized())
       {
         if (script.Setup)
-        {
           script.Setup(entity);
-        }
 
         script.Initialize();
       }
+
       if (script.Loop)
-      {
         script.Loop(entity, deltaTime);
-      }
     }
 
-    // Update scene-wide systems once per frame
-    m_PhysicsWorld.Update(m_Registry, m_CollisionSystem, deltaTime); // TODO: advance physics in fixed 60 Hz steps (might be affected by FPS?)
+    // 2. Fixed-step physics
+    // Avoid simulating huge time gaps after pauses/debugging.
+    m_PhysicsAccumulator += std::clamp(deltaTime, 0.0f, 0.25f);
+
+    while (m_PhysicsAccumulator >= FixedTimeStep)
+    {
+      m_PhysicsWorld.Update(m_Registry, m_CollisionSystem, FixedTimeStep);
+      m_PhysicsAccumulator -= FixedTimeStep;
+    }
+
+    // 3. Animation
     m_AnimationSystem.Update(m_Registry, deltaTime);
+
+    // 4. Refresh collision contacts
     m_CollisionSystem.Update(m_Registry);
   }
 

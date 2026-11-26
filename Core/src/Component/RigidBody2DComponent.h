@@ -28,10 +28,13 @@ namespace PicoEngine
     float GetGravityScale() const { return m_GravityScale; }
     void SetGravityScale(float scale) { m_GravityScale = scale; }
 
+    bool IsGrounded() const { return m_IsGrounded; }
+    void SetGrounded(bool grounded) { m_IsGrounded = grounded; }
+
   private:
     BodyType m_BodyType = BodyType::Static;
-
     glm::vec2 m_Velocity{0.0f};
     float m_GravityScale = 1.0f;
+    bool m_IsGrounded;
   };
 }

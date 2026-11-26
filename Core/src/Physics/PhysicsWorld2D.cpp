@@ -20,12 +20,28 @@ namespace PicoEngine
     {
       auto &rigidBody = view.get<RigidBody2DComponent>(entity);
 
+      // Semi-implicit Euler integration.
+      glm::vec2 velocity = rigidBody.GetVelocity();
+      velocity += m_Gravity * rigidBody.GetGravityScale() * dt;
+      rigidBody.SetVelocity(velocity);
+
       // Ignore bodies that aren't Dynamic.
       if (rigidBody.GetBodyType() != BodyType::Dynamic)
         continue;
 
       MoveBody(registry, collisionSystem, entity, dt);
+
+      const bool grounded = CheckGrounded(registry, collisionSystem, entity);
+      rigidBody.SetGrounded(grounded);
     }
+  }
+
+  bool PhysicsWorld2D::CheckGrounded(entt::registry &registry, CollisionSystem2D &collisionSystem, entt::entity entity) const
+  {
+    constexpr float GroundProbeDistance = 0.02f;
+    const glm::vec2 probe{0.0f, -GroundProbeDistance};
+    const SweepResult2D hit = collisionSystem.SweepStatic(registry, entity, probe);
+    return hit.Hit && hit.Normal.y > 0.5f;
   }
 
   void PhysicsWorld2D::MoveBody(entt::registry &registry, CollisionSystem2D &collisionSystem, entt::entity entity, float dt)

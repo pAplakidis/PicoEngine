@@ -49,6 +49,9 @@ namespace PicoEngine
     PhysicsWorld2D m_PhysicsWorld;
     CollisionSystem2D m_CollisionSystem;
     friend class Entity;
+
+    float m_PhysicsAccumulator = 0.0f;
+    static constexpr float FixedTimeStep = 1.0f / 60.0f;
   };
 
 }

@@ -21,5 +21,7 @@ public:
   void Loop(PicoEngine::Entity entity, float deltaTime);
 
 private:
+  bool m_WasJumpHeld = false;
+  static constexpr float JumpSpeed = 12.0f;
   static constexpr float MovementSpeed = 3.0f;
 };

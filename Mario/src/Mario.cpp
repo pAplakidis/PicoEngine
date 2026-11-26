@@ -35,9 +35,9 @@
 static constexpr const char *Level1Map =
     "................................................................\n"
     "................................................................\n"
-    "...................?............................................\n"
+    "................................................................\n"
+    "................................................................\n"
     ".............B?B?B..............................................\n"
-    ".............................................??.................\n"
     "............................LR..............B??B................\n"
     "............................lr..................................\n"
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\n"
@@ -145,7 +145,7 @@ public:
     m_TileSet.AddTile(TileType::GroundLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize)), TileCollisionType::Solid;
     m_TileSet.AddTile(TileType::GroundRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 1}, TileSize), TileCollisionType::Solid);
 
-    m_TileSet.AddTile(TileType::Brick, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize), TileCollisionType::OneWay);
+    m_TileSet.AddTile(TileType::Brick, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize), TileCollisionType::Solid);
     m_TileSet.AddTile(TileType::QuestionBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_ItemsSpriteSheet, {0, 4}, TileSize), TileCollisionType::Solid);
     m_TileSet.AddTile(TileType::UsedBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 2}, TileSize), TileCollisionType::Solid);
     m_TileSet.AddTile(TileType::SolidBlock, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {2, 0}, TileSize), TileCollisionType::Solid);

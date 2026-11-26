@@ -1,7 +1,4 @@
 TODO:
-- TileMap collision
-- Basic Physics
-- Mario Jump
 - Make a Mario game
 
 Backlog:
@@ -29,3 +26,6 @@ Done:
 - Setup/Loop entity scripting
 - Collision Detection
 - Blocking Collision
+- TileMap collision
+- Basic Physics
+- Mario Jump
