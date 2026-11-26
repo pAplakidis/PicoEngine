@@ -1,5 +1,15 @@
 TODO:
-- Make a Mario game
+- Physics completion & collision events (Make simulation reliable)
+- Event system & scripting lifecycle (Connect gameplay to engine systems)
+- Improved Animation system (Animate sprites and entities)
+- Audio system (Sound effects and music)
+- Scene & entity lifecycle (Spawn, destroy and load objects)
+- Camera system improvements (Follow, boundaries and smoothing)
+- Particle system (Reusable visual effects)
+- UI & text rendering (HUD, menus and overlays)
+- Resource management & scene serialization (Load assets and levels)
+- Editor, debugging & optimization (Make development practical)
+- Finish Mario game
 
 Backlog:
 - python scripting
