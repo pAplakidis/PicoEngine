@@ -213,11 +213,6 @@ target_compile_definitions(Core
     "$<$<CONFIG:Debug>:PICOENGINE_DEBUG>"
 )
 
-target_compile_definitions(Core
-  PRIVATE
-    IMGUI_IMPL_OPENGL_LOADER_CUSTOM
-)
-
 target_link_libraries(Core
   PUBLIC
     glfw

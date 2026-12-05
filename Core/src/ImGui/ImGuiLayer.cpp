@@ -20,13 +20,26 @@ namespace PicoEngine
     ImGui::CreateContext();
 
     ImGuiIO &io = ImGui::GetIO();
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
 
-    auto *window = static_cast<GLFWwindow *>(Application::Get().GetWindow().GetNativeWindow());
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+
+    auto *window = static_cast<GLFWwindow *>(
+        Application::Get().GetWindow().GetNativeWindow());
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 450 core");
+
     ImGui::StyleColorsDark();
+
+    ImGuiStyle &style = ImGui::GetStyle();
+
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+      style.WindowRounding = 0.0f;
+      style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+    }
   }
 
   void ImGuiLayer::OnDetach()
@@ -47,6 +60,23 @@ namespace PicoEngine
   {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+    ImGuiIO &io = ImGui::GetIO();
+
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+      // Save PicoEngine's current OpenGL context
+      GLFWwindow *backupContext = glfwGetCurrentContext();
+
+      // Create/update additional native windows
+      ImGui::UpdatePlatformWindows();
+
+      // Render detached ImGui windows
+      ImGui::RenderPlatformWindowsDefault();
+
+      // Restore PicoEngine's OpenGL context
+      glfwMakeContextCurrent(backupContext);
+    }
   }
 
   void ImGuiLayer::OnEvent(Event &event)

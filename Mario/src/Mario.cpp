@@ -37,8 +37,8 @@ static constexpr const char *Level1Map =
     "................................................................\n"
     "................................................................\n"
     "................................................................\n"
-    ".............B?B?B..............................................\n"
-    "............................LR..............B??B................\n"
+    ".............B?B?B..........................B??B................\n"
+    "............................LR..................................\n"
     "............................lr..................................\n"
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\n"
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG\n";
@@ -279,12 +279,11 @@ public:
     m_TileMap.Render(m_Renderer2D, m_TileSet); // TODO: this should be inside Scene
     m_Scene.Render(m_Renderer2D);
 
-    // TODO:
-    // if (m_DebugSettings.ShowColliders)
-    // {
-    m_Scene.RenderCollisionDebug(m_Renderer2D, m_DebugSettings);
-    m_TileMap.RenderCollisionDebug(m_Renderer2D);
-    // }
+    if (m_DebugSettings.ShowColliders)
+    {
+      m_Scene.RenderCollisionDebug(m_Renderer2D, m_DebugSettings);
+      m_TileMap.RenderCollisionDebug(m_Renderer2D);
+    }
 
     m_Renderer2D.EndScene();
 
@@ -297,6 +296,12 @@ public:
   {
     const auto stats = PicoEngine::Renderer2D::GetStats();
 
+    // Position outside the Mario window by default
+    ImGuiViewport *viewport = ImGui::GetMainViewport();
+
+    ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x + viewport->Size.x + 20.0f, viewport->Pos.y + 50.0f), ImGuiCond_FirstUseEver);
+
+    ImGui::SetNextWindowSize(ImVec2(350.0f, 450.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("PicoEngine Debug");
 
     if (ImGui::CollapsingHeader("Renderer2D", ImGuiTreeNodeFlags_DefaultOpen))
