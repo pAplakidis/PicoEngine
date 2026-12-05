@@ -4,8 +4,10 @@
 
 #include "Window.h"
 #include "Event/ApplicationEvent.h"
+
 #include "LayerStack.h"
 #include "Layer.h"
+#include "ImGui/ImGuiLayer.h"
 
 namespace PicoEngine
 {
@@ -46,5 +48,7 @@ namespace PicoEngine
     float m_LastFrameTime = 0.0f;
 
     static Application *s_Instance;
+
+    ImGuiLayer *m_ImGuiLayer = nullptr;
   };
 }

@@ -64,6 +64,7 @@ namespace PicoEngine
     }
 
     bool IsHandled() const { return m_Handled; }
+    void SetHandled(bool handled) { m_Handled = handled; }
 
   protected:
     bool m_Handled = false;

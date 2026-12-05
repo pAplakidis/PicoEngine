@@ -58,8 +58,8 @@ namespace PicoEngine
       uint32_t QuadCount = 0;
       uint32_t TriangleCount = 0;
 
-      uint32_t GetTotalVertexCount() { return QuadCount * 4 + TriangleCount * 3; }
-      uint32_t GetTotalIndexCount() { return QuadCount * 6 + TriangleCount * 3; }
+      uint32_t GetTotalVertexCount() const { return QuadCount * 4 + TriangleCount * 3; }
+      uint32_t GetTotalIndexCount() const { return QuadCount * 6 + TriangleCount * 3; }
     };
 
     static Statistics GetStats();

@@ -142,7 +142,7 @@ public:
 
     m_TileSet.AddTile(TileType::GroundTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 0}, TileSize), TileCollisionType::Solid);
     m_TileSet.AddTile(TileType::GroundFill, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 1}, TileSize), TileCollisionType::Solid);
-    m_TileSet.AddTile(TileType::GroundLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize)), TileCollisionType::Solid;
+    m_TileSet.AddTile(TileType::GroundLeft, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize), TileCollisionType::Solid);
     m_TileSet.AddTile(TileType::GroundRight, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 1}, TileSize), TileCollisionType::Solid);
 
     m_TileSet.AddTile(TileType::Brick, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, TileSize), TileCollisionType::Solid);
@@ -293,19 +293,33 @@ public:
     LOG_INFO("[Stats] DrawCalls {}", stats.DrawCalls);
   }
 
-  // FIXME: segfaults due to ImGui not being initialized yet, but this is the correct way to do it
-  // TODO: implement Renderer2D stats
-  // void OnImGuiRender() override
-  // {
-  //   auto stats = PicoEngine::Renderer2D::GetStats();
-  //   ImGui::Begin("Renderer2D Stats"); // TODO: this should be in the ImGuiLayer, not here
-  //   ImGui::Text("Draw calls: %u", stats.DrawCalls);
-  //   ImGui::Text("Quad Count: %u", stats.QuadCount );
-  //   ImGui::Text("Vertices submitted: %u", stats.GetTotalVertexCount());
-  //   ImGui::Text("Indices submitted: %u", stats.GetTotalIndexCount());
-  //   ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-  //   ImGui::End();
-  // }
+  void OnImGuiRender() override
+  {
+    const auto stats = PicoEngine::Renderer2D::GetStats();
+
+    ImGui::Begin("PicoEngine Debug");
+
+    if (ImGui::CollapsingHeader("Renderer2D", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+      ImGui::Text("Draw calls: %u", stats.DrawCalls);
+      ImGui::Text("Quad count: %u", stats.QuadCount);
+      ImGui::Text("Vertices: %u", stats.GetTotalVertexCount());
+      ImGui::Text("Indices: %u", stats.GetTotalIndexCount());
+
+      ImGuiIO &io = ImGui::GetIO();
+      ImGui::Text("FPS: %.1f", io.Framerate);
+      ImGui::Text("Frame time: %.3f ms", io.Framerate > 0.0f ? 1000.0f / io.Framerate : 0.0f);
+    }
+
+    if (ImGui::CollapsingHeader("Physics Debug", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+      ImGui::Checkbox("Show Colliders", &m_DebugSettings.ShowColliders);
+      ImGui::Checkbox("Show Collision Contacts", &m_DebugSettings.ShowCollisionContacts);
+      ImGui::Checkbox("Show Contact Normals", &m_DebugSettings.ShowContactNormals);
+    }
+
+    ImGui::End();
+  }
 
   void OnEvent(PicoEngine::Event &event) override
   {

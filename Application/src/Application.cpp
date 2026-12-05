@@ -31,11 +31,6 @@ public:
             .GetWindow()
             .GetNativeWindow());
 
-    ImGui::CreateContext();
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
-    ImGui_ImplOpenGL3_Init("#version 450 core");
-    ImGui::StyleColorsDark();
-
     m_TestMenu = new test::TestMenu(m_CurrentTest);
     m_CurrentTest = m_TestMenu;
 
@@ -73,10 +68,6 @@ public:
 
   void OnImGuiRender() override
   {
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-
     if (m_CurrentTest)
     {
       ImGui::Begin("Test");
@@ -92,9 +83,6 @@ public:
 
       ImGui::End();
     }
-
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   }
 
   void OnEvent(PicoEngine::Event &event) override

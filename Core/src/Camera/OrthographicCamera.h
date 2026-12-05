@@ -19,7 +19,7 @@ namespace PicoEngine
       RecalculateViewMatrix();
     }
 
-    const float GetRotation() const { return m_Rotation; }
+    float GetRotation() const { return m_Rotation; }
     void SetRotation(float rotation)
     {
       m_Rotation = rotation;

@@ -38,6 +38,10 @@ namespace PicoEngine
 
     Renderer::Init();
 
+    // Initialize engine-level ImGui overlay
+    m_ImGuiLayer = new ImGuiLayer();
+    PushOverlay(m_ImGuiLayer);
+
     LOG_INFO("OpenGL: {}", reinterpret_cast<const char *>(glGetString(GL_VERSION)));
     LOG_INFO("GLSL: {}", reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION)));
 
@@ -87,14 +91,23 @@ namespace PicoEngine
         PicoEngine::RendererCommand::SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         PicoEngine::RendererCommand::Clear();
 
+        // Update
         for (Layer *layer : m_LayerStack)
           layer->OnUpdate(dt);
 
+        // Render game
         for (Layer *layer : m_LayerStack)
           layer->OnRender();
 
+        // Begin ImGui frame
+        m_ImGuiLayer->Begin();
+
+        // All layers contribute UI
         for (Layer *layer : m_LayerStack)
           layer->OnImGuiRender();
+
+        // Render ImGui
+        m_ImGuiLayer->End();
       }
 
       m_Window->OnUpdate();
