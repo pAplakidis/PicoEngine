@@ -3,7 +3,7 @@
 namespace PicoEngine
 {
   template <typename T, typename... Args>
-  T &Entity::AddComponent(Args &&...args)
+  decltype(auto) Entity::AddComponent(Args &&...args)
   {
     return m_Scene->m_Registry.emplace<T>(
         m_EntityHandle,

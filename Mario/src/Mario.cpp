@@ -7,8 +7,9 @@
 #include "TileSet.h"
 #include "TileMap.h"
 #include "MarioScript.h"
+#include "EnemyComponent.h"
 
-// TODO: add player and enemies spawn here
+// TODO: add player and enemies spawns here
 static constexpr const char *Level1Map =
     "................................................................\n"
     "................................................................\n"
@@ -34,7 +35,8 @@ public:
     // Load sprite sheets
     m_WorldSpriteSheet = std::make_shared<Texture>(MARIO_RESOURCES_PATH "textures/world_tileset.png");
     m_ItemsSpriteSheet = std::make_shared<Texture>(MARIO_RESOURCES_PATH "textures/items-objects.png");
-    m_CharactersSpriteSheet = std::make_shared<Texture>(MARIO_RESOURCES_PATH "textures/mario_bros.png");
+    m_MarioBrosSpriteSheet = std::make_shared<Texture>(MARIO_RESOURCES_PATH "textures/mario_bros.png");
+    m_CharactersSpriteSheet = std::make_shared<Texture>(MARIO_RESOURCES_PATH "textures/characters.png");
 
     // setup mario subtextures
     struct SpriteRect
@@ -82,19 +84,27 @@ public:
                                                     {193, 50, 16, 29},
                                                     {209, 50, 16, 29}}};
 
+    // Mario death
+    constexpr std::array<SpriteRect, 1> DeathRects{{{160, 32, 12, 16}}};
+
+    // Piranha Plant
+    constexpr std::array<SpriteRect, 2> PiranhaPlantRects{{{125, 180, 16, 23},
+                                                           {144, 180, 16, 23}}};
+
     // Helper to create a subtexture from a pixel rectangle.
-    const auto makeFrame = [this](const SpriteRect &r)
+    const auto makeFrame = [](const SpriteRect &r, const std::shared_ptr<Texture> &texture)
     {
-      return PicoEngine::SubTexture2D::CreateFromPixels(m_CharactersSpriteSheet, {r.x, r.y}, {r.x + r.width, r.y + r.height});
+      return PicoEngine::SubTexture2D::CreateFromPixels(texture, {r.x, r.y}, {r.x + r.width, r.y + r.height});
     };
 
     // Load all Mario frames.
     for (size_t i = 0; i < SmallRects.size(); ++i)
     {
-      m_MarioSmallFrames[i] = makeFrame(SmallRects[i]);
-      m_MarioBigFrames[i] = makeFrame(BigRects[i]);
-      m_MarioFireFrames[i] = makeFrame(FireRects[i]);
+      m_MarioSmallFrames[i] = makeFrame(SmallRects[i], m_MarioBrosSpriteSheet);
+      m_MarioBigFrames[i] = makeFrame(BigRects[i], m_MarioBrosSpriteSheet);
+      m_MarioFireFrames[i] = makeFrame(FireRects[i], m_MarioBrosSpriteSheet);
     }
+    m_MarioDeathFrames[0] = makeFrame(DeathRects[0], m_MarioBrosSpriteSheet);
 
     // TODO: add AnimationController that holds the map of named clips
     // Make animation clips for Mario
@@ -109,12 +119,25 @@ public:
     m_JumpingAnimationClip = std::make_shared<PicoEngine::AnimationClip>("Jumping", false);
     m_JumpingAnimationClip->AddFrame(m_MarioSmallFrames[4], 0.12f);
 
+    m_DeathAnimationClip = std::make_shared<PicoEngine::AnimationClip>("Death", false);
+    m_DeathAnimationClip->AddFrame(m_MarioDeathFrames[0], 0.12f);
+
+    // Load piranha plant frames
+    for (size_t i = 0; i < PiranhaPlantRects.size(); ++i)
+    {
+      m_PiranhaPlantFrames[i] = makeFrame(PiranhaPlantRects[i], m_CharactersSpriteSheet);
+    }
+
+    // Make animation clips for Piranha Plant
+    m_PiranhaPlantAnimationClip = std::make_shared<PicoEngine::AnimationClip>("PiranhaPlant", true);
+    m_PiranhaPlantAnimationClip->AddFrame(m_PiranhaPlantFrames[0], 0.24f);
+    m_PiranhaPlantAnimationClip->AddFrame(m_PiranhaPlantFrames[1], 0.24f);
+
     m_CameraController.SetZoomLevel(10.0f);
     m_CameraController.SetPanningEnabled(false);
     m_CameraController.SetZoomingEnabled(false);
 
     // init world tiles
-    // TODO: make collidable
     constexpr glm::vec2 TileSize{16.0f, 16.0f};
 
     m_TileSet.AddTile(TileType::GroundTop, PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {0, 0}, TileSize), TileCollisionType::Solid);
@@ -165,6 +188,7 @@ public:
     animator.AddAnimation("Idle", m_IdleAnimationClip);
     animator.AddAnimation("Walking", m_WalkingAnimationClip);
     animator.AddAnimation("Jumping", m_JumpingAnimationClip);
+    animator.AddAnimation("Death", m_DeathAnimationClip);
     animator.Play("Idle");
 
     auto marioScript = std::make_shared<MarioScript>();
@@ -199,9 +223,22 @@ public:
     block.AddComponent<PicoEngine::BoxCollider2DComponent>();
     block.AddComponent<PicoEngine::SpriteRendererComponent>(PicoEngine::SubTexture2D::CreateFromCoords(m_WorldSpriteSheet, {1, 0}, {16.0f, 16.0f}));
 
-    // Create map (TODO: add tilemap to Scene init, not game init)
-
     // Create enemies
+    // Piranha plant
+    m_PiranhaPlant = m_Scene.CreateEntity("PiranhaPlant");
+    m_PiranhaPlant.AddComponent<EnemyComponent>();
+
+    auto &piranhaTransform = m_PiranhaPlant.GetComponent<PicoEngine::TransformComponent>();
+    piranhaTransform.SetPosition({29.0f, 4.0f, 0.0f});
+
+    m_PiranhaPlant.AddComponent<PicoEngine::BoxCollider2DComponent>(glm::vec2{1.0f, 1.0f}, false);
+    m_PiranhaPlant.AddComponent<PicoEngine::RigidBody2DComponent>(PicoEngine::BodyType::Dynamic);
+
+    m_PiranhaPlant.AddComponent<PicoEngine::SpriteRendererComponent>(m_PiranhaPlantFrames[0]);
+
+    auto &piranhaAnimator = m_PiranhaPlant.AddComponent<PicoEngine::AnimatorComponent>();
+    piranhaAnimator.AddAnimation("PiranhaPlant", m_PiranhaPlantAnimationClip);
+    piranhaAnimator.Play("PiranhaPlant");
   }
 
   void OnDetach() override
@@ -313,21 +350,42 @@ private:
 
   PicoEngine::Entity m_Mario;
 
+  // Enemies
+  PicoEngine::Entity m_PiranhaPlant;
+  PicoEngine::Entity m_Goomba;
+  // PicoEngine::Entity m_Koopa;
+
+  // Sprite sheets
   // TODO: do they have to be shared_ptr? or can they be unique_ptr? or not pointers at all?
   // better to be on the stack since they are sheets
   std::shared_ptr<Texture> m_WorldSpriteSheet;
   std::shared_ptr<Texture> m_ItemsSpriteSheet;
+  std::shared_ptr<Texture> m_MarioBrosSpriteSheet;
   std::shared_ptr<Texture> m_CharactersSpriteSheet;
 
+  // Mario animation
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioSmallFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioBigFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioFireFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioBigFireFrames; // TODO: handle this
+  std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioDeathFrames;
 
   std::shared_ptr<PicoEngine::AnimationClip> m_IdleAnimationClip;
   std::shared_ptr<PicoEngine::AnimationClip> m_WalkingAnimationClip;
   std::shared_ptr<PicoEngine::AnimationClip> m_JumpingAnimationClip;
+  std::shared_ptr<PicoEngine::AnimationClip> m_DeathAnimationClip;
 
+  // Enemies animation
+  std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_PiranhaPlantFrames;
+  std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_GoombaFrames;
+  // std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_KoopaFrames;
+
+  std::shared_ptr<PicoEngine::AnimationClip> m_PiranhaPlantAnimationClip;
+  std::shared_ptr<PicoEngine::AnimationClip> m_GoombaWalkingAnimationClip;
+  std::shared_ptr<PicoEngine::AnimationClip> m_GoombaSquashedAnimationClip;
+  // std::shared_ptr<PicoEngine::AnimationClip> m_KoopaAnimationClip;
+
+  // Map
   TileSet m_TileSet;
   TileMap m_TileMap;
 };

@@ -18,7 +18,7 @@ namespace PicoEngine
     }
 
     template <typename T, typename... Args>
-    T &AddComponent(Args &&...args);
+    decltype(auto) AddComponent(Args &&...args);
 
     template <typename T>
     T &GetComponent();
@@ -33,6 +33,9 @@ namespace PicoEngine
     {
       return m_EntityHandle != entt::null;
     }
+
+    entt::entity GetHandle() const { return m_EntityHandle; }
+    Scene &GetScene() const { return *m_Scene; }
 
   private:
     entt::entity m_EntityHandle{entt::null};

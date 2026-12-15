@@ -1,13 +1,45 @@
 #include "MarioScript.h"
 
+#include "EnemyComponent.h"
+
 void MarioScript::Setup(PicoEngine::Entity entity)
 {
+  m_IsDying = false;
 }
 
 void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
 {
+  if (m_IsDying)
+    return;
+
   auto &rigidBody = entity.GetComponent<PicoEngine::RigidBody2DComponent>();
   auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
+
+  // check collision with enemies
+  auto &scene = entity.GetScene();
+  const auto &contacts = scene.GetCollisionSystem().GetContacts();
+
+  for (const auto &contact : contacts)
+  {
+    if (!contact.Manifold.IsTouching)
+      continue;
+
+    entt::entity otherHandle;
+    if (contact.EntityA == entity.GetHandle())
+      otherHandle = contact.EntityB;
+    else if (contact.EntityB == entity.GetHandle())
+      otherHandle = contact.EntityA;
+    else
+      continue;
+
+    PicoEngine::Entity otherEntity(otherHandle, &scene);
+
+    if (otherEntity.HasComponent<EnemyComponent>())
+    {
+      Die(entity);
+      return;
+    }
+  }
 
   // --------------------------------
   // 1. Horizontal input
@@ -55,4 +87,23 @@ void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
   // Preserve the last facing direction while idle.
   if (horizontal != 0.0f)
     animator.SetFlipX(horizontal < 0.0f);
+}
+
+void MarioScript::Die(PicoEngine::Entity entity)
+{
+  if (m_IsDying)
+    return;
+
+  m_IsDying = true;
+
+  auto &rigidBody = entity.GetComponent<PicoEngine::RigidBody2DComponent>();
+  auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
+  auto &collider = entity.GetComponent<PicoEngine::BoxCollider2DComponent>();
+
+  rigidBody.SetVelocity({0.0f, JumpSpeed * 0.5f});
+  rigidBody.SetGrounded(false);
+
+  collider.SetIsTrigger(true);
+
+  animator.Play("Death");
 }
