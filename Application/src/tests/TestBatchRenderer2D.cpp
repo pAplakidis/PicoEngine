@@ -5,10 +5,6 @@
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include "Renderer/Renderer.h"
-#include "GLCore/OpenGLDebug.h"
-#include "Application.h"
-
 namespace test
 {
     TestBatchRenderer2D::TestBatchRenderer2D()

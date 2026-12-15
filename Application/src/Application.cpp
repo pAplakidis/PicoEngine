@@ -1,20 +1,15 @@
-#include "Application.h"
-
-#include <GL/glew.h>
-
-#include "Core/src/Layer.h"
-#include "Core/src/Renderer/RendererCommand.h"
+#include "PicoEngine.h"
 
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
 
 #include "tests/TestBatchRenderer2D.h"
+#include "tests/TestAABBCollision.h"
 #include "tests/TestClearColor.h"
 #include "tests/TestTexture2D.h"
 #include "tests/TestTransformations.h"
 #include "tests/TestTriangle.h"
-#include "tests/TestAABBCollision.h"
 
 class SandboxLayer : public PicoEngine::Layer
 {

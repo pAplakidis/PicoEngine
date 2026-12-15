@@ -1,31 +1,8 @@
-#include "Application.h"
+#include "PicoEngine.h"
 
-#include <imgui/imgui.h>
 #include <array>
 #include <cmath>
-
-#include "Core/src/Scene.h"
-#include "Core/src/Entity.h"
-#include "Core/src/Event/Event.h"
-#include "Core/src/Renderer/RendererCommand.h"
-#include "Core/src/Camera/OrthographicCameraController.h"
-#include "Core/src/Layer.h"
-#include "Core/src/Util/Log.h"
-
-#include "Core/src/Component/SpriteRendererComponent.h"
-#include "Core/src/Component/TransformComponent.h"
-#include "Core/src/Component/ScriptComponent.h"
-#include "Core/src/Component/AnimatorComponent.h"
-#include "Core/src/Component/BoxCollider2DComponent.h"
-#include "Core/src/Component/RigidBody2DComponent.h"
-
-#include "Core/src/Renderer/Renderer.h"
-#include "Core/src/Renderer/Renderer2D.h"
-#include "Core/src/Renderer/RendererCommand.h"
-#include "Core/src/Renderer/GL/Texture.h"
-#include "Core/src/Renderer/RendererDebugSettings.h"
-
-#include "Core/src/Asssets/AnimationClip.h"
+#include <imgui/imgui.h>
 
 #include "TileSet.h"
 #include "TileMap.h"
@@ -286,10 +263,6 @@ public:
     }
 
     m_Renderer2D.EndScene();
-
-    // TODO: move to ImGui
-    auto stats = PicoEngine::Renderer2D::GetStats();
-    LOG_INFO("[Stats] DrawCalls {}", stats.DrawCalls);
   }
 
   void OnImGuiRender() override
@@ -333,10 +306,6 @@ public:
 
 private:
   PicoEngine::Renderer2D &m_Renderer2D;
-  // // TODO: after ImGUI is fixed:
-  // ImGui::Checkbox("Show Colliders", &m_DebugSettings.ShowColliders);
-  // ImGui::Checkbox("Show Collision Contacts", &m_DebugSettings.ShowCollisionContacts);
-  // ImGui::Checkbox("Show Contact Normals", &m_DebugSettings.ShowContactNormals);
   PicoEngine::RendererDebugSettings m_DebugSettings{.ShowColliders = true, .ShowCollisionContacts = true, .ShowContactNormals = true};
 
   PicoEngine::Scene m_Scene;
@@ -350,10 +319,10 @@ private:
   std::shared_ptr<Texture> m_ItemsSpriteSheet;
   std::shared_ptr<Texture> m_CharactersSpriteSheet;
 
-  // TODO: MarioBigFireFrames
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioSmallFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioBigFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioFireFrames;
+  std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_MarioBigFireFrames; // TODO: handle this
 
   std::shared_ptr<PicoEngine::AnimationClip> m_IdleAnimationClip;
   std::shared_ptr<PicoEngine::AnimationClip> m_WalkingAnimationClip;

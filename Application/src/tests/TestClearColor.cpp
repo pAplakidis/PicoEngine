@@ -2,7 +2,6 @@
 
 #include <GL/glew.h>
 #include "imgui/imgui.h"
-#include "GLCore/OpenGLDebug.h"
 
 namespace test
 {

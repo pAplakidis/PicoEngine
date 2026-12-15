@@ -6,8 +6,6 @@
 #include <GL/glew.h>
 #include "imgui/imgui.h"
 
-#include "Application.h"
-#include "Renderer/Renderer.h"
 
 namespace test
 {

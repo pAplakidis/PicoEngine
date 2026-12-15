@@ -1,10 +1,5 @@
 #include "MarioScript.h"
 
-#include "Core/src/Scene.h"
-#include "Core/src/Component/AnimatorComponent.h"
-#include "Core/src/Component/SpriteRendererComponent.h"
-#include "Core/src/Component/RigidBody2DComponent.h"
-
 void MarioScript::Setup(PicoEngine::Entity entity)
 {
 }

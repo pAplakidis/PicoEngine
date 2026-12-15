@@ -196,10 +196,10 @@ add_library(Core STATIC
 target_include_directories(Core
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/Core/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Core/src/vendor"
     "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/entt/src"
 
   PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/Core/src/vendor"
     "${CMAKE_CURRENT_SOURCE_DIR}/Core/src/vendor/stb_image"
     "${CMAKE_CURRENT_SOURCE_DIR}/Core/src/vendor/imgui"
     "${CMAKE_CURRENT_SOURCE_DIR}/Core/src/vendor/imgui/backends"

@@ -1,10 +1,11 @@
 #pragma once
 
+#include <functional>
+#include <string>
 #include <vector>
 
 #include "TileSet.h"
-#include "Core/src/Renderer/Renderer2D.h"
-#include "Core/src/Physics/IStaticCollisionProvider2D.h"
+#include "PicoEngine.h"
 
 using TileID = TileType;
 

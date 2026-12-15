@@ -3,10 +3,7 @@
 
 #include "Test.h"
 
-#include "Physics/AABB.h"
-#include "Physics/Collision2D.h"
-#include "Renderer/Renderer2D.h"
-#include "Camera/OrthographicCameraController.h"
+#include "PicoEngine.h"
 
 namespace test
 {

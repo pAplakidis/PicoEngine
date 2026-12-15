@@ -6,9 +6,7 @@
 
 #include <glm/glm.hpp>
 
-#include "Core/src/Entity.h"
-#include "Core/src/Util/Input.h"
-#include "Core/src/Component/TransformComponent.h"
+#include "PicoEngine.h"
 
 class MarioScript
 {

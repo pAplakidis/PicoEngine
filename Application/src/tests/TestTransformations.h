@@ -3,10 +3,9 @@
 #include <memory>
 
 #include "Test.h"
-#include "Renderer/Renderer2D.h"
 #include "glm/glm.hpp"
-#include "Camera/OrthographicCameraController.h"
-#include "Event/Event.h"
+
+#include "PicoEngine.h"
 
 namespace test
 {

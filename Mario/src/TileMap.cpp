@@ -2,11 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <sstream>
 
 #include "glm/gtc/matrix_transform.hpp"
-
-#include "Core/src/Util/Log.h"
 
 TileType CharToTileType(char c)
 {

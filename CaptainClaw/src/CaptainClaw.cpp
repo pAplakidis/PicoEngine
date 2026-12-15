@@ -1,7 +1,4 @@
-#include "Application.h"
-
-#include "Renderer/RendererCommand.h"
-#include "Util/Log.h"
+#include "PicoEngine.h"
 
 class CaptainClawApplication : public PicoEngine::Application
 {
