@@ -1,6 +1,7 @@
 #include "MarioScript.h"
 
 #include "EnemyComponent.h"
+#include "GoombaScript.h"
 
 void MarioScript::Setup(PicoEngine::Entity entity)
 {
@@ -25,20 +26,59 @@ void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
       continue;
 
     entt::entity otherHandle;
+    glm::vec2 normal;
+
+    // Normalize contact orientation so the normal
+    // always points from Mario towards the other entity.
     if (contact.EntityA == entity.GetHandle())
+    {
       otherHandle = contact.EntityB;
+      normal = contact.Manifold.Normal;
+    }
     else if (contact.EntityB == entity.GetHandle())
+    {
       otherHandle = contact.EntityA;
+      normal = -contact.Manifold.Normal;
+    }
     else
+    {
       continue;
+    }
 
     PicoEngine::Entity otherEntity(otherHandle, &scene);
 
-    if (otherEntity.HasComponent<EnemyComponent>())
+    if (!otherEntity.HasComponent<EnemyComponent>())
+      continue;
+
+    const auto &enemy = otherEntity.GetComponent<EnemyComponent>();
+
+    // Defeated enemies are harmless.
+    if (enemy.IsDefeated)
+      continue;
+
+    const bool isFalling = rigidBody.GetVelocity().y < 0.0f;
+    const bool isContactFromAbove = normal.y < -0.5f;
+
+    // Successful Goomba stomp.
+    if (enemy.Type == EnemyType::Goomba && isFalling && isContactFromAbove)
     {
-      Die(entity);
+      GoombaScript::Die(otherEntity);
+
+      // Bounce Mario upwards.
+      glm::vec2 velocity = rigidBody.GetVelocity();
+      velocity.y = JumpSpeed * 0.5f;
+
+      rigidBody.SetVelocity(velocity);
+      rigidBody.SetGrounded(false);
+
+      animator.Play("Jumping");
+
       return;
     }
+
+    // Any other contact with a living enemy is lethal.
+    Die(entity);
+    return;
   }
 
   // --------------------------------

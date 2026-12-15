@@ -6,8 +6,10 @@
 
 #include "TileSet.h"
 #include "TileMap.h"
-#include "MarioScript.h"
 #include "EnemyComponent.h"
+
+#include "MarioScript.h"
+#include "GoombaScript.h"
 
 // TODO: add player and enemies spawns here
 static constexpr const char *Level1Map =
@@ -91,6 +93,11 @@ public:
     constexpr std::array<SpriteRect, 2> PiranhaPlantRects{{{125, 180, 16, 23},
                                                            {144, 180, 16, 23}}};
 
+    // Goomba
+    constexpr std::array<SpriteRect, 2> GoombaRects{{{296, 187, 16, 16},
+                                                     {315, 187, 16, 16}}};
+    constexpr std::array<SpriteRect, 1> GoombaSquashedRects{{{277, 187, 16, 16}}};
+
     // Helper to create a subtexture from a pixel rectangle.
     const auto makeFrame = [](const SpriteRect &r, const std::shared_ptr<Texture> &texture)
     {
@@ -133,6 +140,21 @@ public:
     m_PiranhaPlantAnimationClip->AddFrame(m_PiranhaPlantFrames[0], 0.24f);
     m_PiranhaPlantAnimationClip->AddFrame(m_PiranhaPlantFrames[1], 0.24f);
 
+    // Load goomba frames
+    for (size_t i = 0; i < GoombaRects.size(); ++i)
+    {
+      m_GoombaFrames[i] = makeFrame(GoombaRects[i], m_CharactersSpriteSheet);
+    }
+
+    // Make animation clips for Goomba
+    m_GoombaWalkingAnimationClip = std::make_shared<PicoEngine::AnimationClip>("GoombaWalking", true);
+    m_GoombaWalkingAnimationClip->AddFrame(m_GoombaFrames[0], 0.12f);
+    m_GoombaWalkingAnimationClip->AddFrame(m_GoombaFrames[1], 0.12f);
+
+    m_GoombaSquashedAnimationClip = std::make_shared<PicoEngine::AnimationClip>("Squashed", false);
+    m_GoombaSquashedAnimationClip->AddFrame(makeFrame(GoombaSquashedRects[0], m_CharactersSpriteSheet), 0.5f);
+
+    // Camera setup
     m_CameraController.SetZoomLevel(10.0f);
     m_CameraController.SetPanningEnabled(false);
     m_CameraController.SetZoomingEnabled(false);
@@ -226,7 +248,7 @@ public:
     // Create enemies
     // Piranha plant
     m_PiranhaPlant = m_Scene.CreateEntity("PiranhaPlant");
-    m_PiranhaPlant.AddComponent<EnemyComponent>();
+    m_PiranhaPlant.AddComponent<EnemyComponent>(EnemyType::PiranhaPlant);
 
     auto &piranhaTransform = m_PiranhaPlant.GetComponent<PicoEngine::TransformComponent>();
     piranhaTransform.SetPosition({29.0f, 4.0f, 0.0f});
@@ -239,6 +261,35 @@ public:
     auto &piranhaAnimator = m_PiranhaPlant.AddComponent<PicoEngine::AnimatorComponent>();
     piranhaAnimator.AddAnimation("PiranhaPlant", m_PiranhaPlantAnimationClip);
     piranhaAnimator.Play("PiranhaPlant");
+
+    // Goomba
+    m_Goomba = m_Scene.CreateEntity("Goomba");
+
+    m_Goomba.AddComponent<EnemyComponent>(EnemyType::Goomba);
+
+    auto &goombaTransform = m_Goomba.GetComponent<PicoEngine::TransformComponent>();
+    goombaTransform.SetPosition({12.0f, 3.0f, 0.0f});
+
+    m_Goomba.AddComponent<PicoEngine::BoxCollider2DComponent>(glm::vec2{1.0f, 1.0f}, false);
+    m_Goomba.AddComponent<PicoEngine::RigidBody2DComponent>(PicoEngine::BodyType::Dynamic);
+
+    m_Goomba.AddComponent<PicoEngine::SpriteRendererComponent>(m_GoombaFrames[0]);
+
+    auto &goombaAnimator = m_Goomba.AddComponent<PicoEngine::AnimatorComponent>();
+    goombaAnimator.AddAnimation("Walking", m_GoombaWalkingAnimationClip);
+    goombaAnimator.AddAnimation("Squashed", m_GoombaSquashedAnimationClip);
+    goombaAnimator.Play("Walking");
+
+    auto goombaScript = std::make_shared<GoombaScript>();
+    m_Goomba.AddComponent<PicoEngine::ScriptComponent>(
+        [goombaScript](PicoEngine::Entity entity)
+        {
+          goombaScript->Setup(entity);
+        },
+        [goombaScript](PicoEngine::Entity entity, float deltaTime)
+        {
+          goombaScript->Loop(entity, deltaTime);
+        });
   }
 
   void OnDetach() override
