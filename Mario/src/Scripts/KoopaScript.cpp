@@ -1,10 +1,10 @@
-#include "GoombaScript.h"
+#include "KoopaScript.h"
 
 #include "EnemyComponent.h"
 
 #include <cmath>
 
-void GoombaScript::Setup(PicoEngine::Entity entity)
+void KoopaScript::Setup(PicoEngine::Entity entity)
 {
   auto &transform =
       entity.GetComponent<PicoEngine::TransformComponent>();
@@ -21,7 +21,7 @@ void GoombaScript::Setup(PicoEngine::Entity entity)
   rigidBody.SetVelocity(velocity);
 }
 
-void GoombaScript::Loop(PicoEngine::Entity entity, float deltaTime)
+void KoopaScript::Loop(PicoEngine::Entity entity, float deltaTime)
 {
   const auto &enemy = entity.GetComponent<EnemyComponent>();
 
@@ -55,9 +55,12 @@ void GoombaScript::Loop(PicoEngine::Entity entity, float deltaTime)
   velocity.x = m_Direction * MovementSpeed;
 
   rigidBody.SetVelocity(velocity);
+
+  auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
+  animator.SetFlipX(m_Direction < 0.0f);
 }
 
-void GoombaScript::Die(PicoEngine::Entity entity)
+void KoopaScript::Die(PicoEngine::Entity entity)
 {
   auto &enemy = entity.GetComponent<EnemyComponent>();
 
@@ -70,13 +73,12 @@ void GoombaScript::Die(PicoEngine::Entity entity)
   auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
   auto &collider = entity.GetComponent<PicoEngine::BoxCollider2DComponent>();
 
-  // Stop movement and gravity.
   rigidBody.SetVelocity({0.0f, 0.0f});
   rigidBody.SetGravityScale(0.0f);
   rigidBody.SetBodyType(PicoEngine::BodyType::Static);
 
-  // Allow Mario to pass through the defeated enemy.
-  collider.SetIsTrigger(true);
+  // Remain physically collidable.
+  collider.SetIsTrigger(false);
 
   animator.Play("Squashed");
 }

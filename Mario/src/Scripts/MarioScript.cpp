@@ -2,6 +2,7 @@
 
 #include "EnemyComponent.h"
 #include "GoombaScript.h"
+#include "KoopaScript.h"
 
 void MarioScript::Setup(PicoEngine::Entity entity)
 {
@@ -52,17 +53,39 @@ void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
 
     const auto &enemy = otherEntity.GetComponent<EnemyComponent>();
 
-    // Defeated enemies are harmless.
-    if (enemy.IsDefeated)
-      continue;
-
-    const bool isFalling = rigidBody.GetVelocity().y < 0.0f;
     const bool isContactFromAbove = normal.y < -0.5f;
 
-    // Successful Goomba stomp.
-    if (enemy.Type == EnemyType::Goomba && isFalling && isContactFromAbove)
+    // Defeated enemies are harmless.
+    if (enemy.IsDefeated)
     {
-      GoombaScript::Die(otherEntity);
+      // Use defeated Koopas as trampolines.
+      if (enemy.Type == EnemyType::KoopaTroopa &&
+          isContactFromAbove &&
+          rigidBody.GetVelocity().y <= 0.0f)
+      {
+        glm::vec2 velocity = rigidBody.GetVelocity();
+        velocity.y = JumpSpeed * 1.4f;
+
+        rigidBody.SetVelocity(velocity);
+        rigidBody.SetGrounded(false);
+
+        animator.Play("Jumping");
+
+        return;
+      }
+
+      continue;
+    }
+
+    const bool isFalling = rigidBody.GetVelocity().y < 0.0f;
+
+    // Successful Goomba stomp.
+    if ((enemy.Type == EnemyType::Goomba || enemy.Type == EnemyType::KoopaTroopa) && isFalling && isContactFromAbove)
+    {
+      if (enemy.Type == EnemyType::Goomba)
+        GoombaScript::Die(otherEntity);
+      else if (enemy.Type == EnemyType::KoopaTroopa)
+        KoopaScript::Die(otherEntity);
 
       // Bounce Mario upwards.
       glm::vec2 velocity = rigidBody.GetVelocity();

@@ -8,8 +8,9 @@
 #include "TileMap.h"
 #include "EnemyComponent.h"
 
-#include "MarioScript.h"
-#include "GoombaScript.h"
+#include "Scripts/MarioScript.h"
+#include "Scripts/GoombaScript.h"
+#include "Scripts/KoopaScript.h"
 
 // TODO: add player and enemies spawns here
 static constexpr const char *Level1Map =
@@ -98,6 +99,12 @@ public:
                                                      {315, 187, 16, 16}}};
     constexpr std::array<SpriteRect, 1> GoombaSquashedRects{{{277, 187, 16, 16}}};
 
+    // Koopa Troopa (right-facing)
+    constexpr std::array<SpriteRect, 2> KoopaTroopaRects{{{296, 206, 16, 24},
+                                                          {315, 206, 16, 24}}};
+    // Koopa Troopa Shell
+    constexpr std::array<SpriteRect, 1> KoopaTroopaSquashedRects{{{353, 206, 16, 24}}};
+
     // Helper to create a subtexture from a pixel rectangle.
     const auto makeFrame = [](const SpriteRect &r, const std::shared_ptr<Texture> &texture)
     {
@@ -153,6 +160,20 @@ public:
 
     m_GoombaSquashedAnimationClip = std::make_shared<PicoEngine::AnimationClip>("Squashed", false);
     m_GoombaSquashedAnimationClip->AddFrame(makeFrame(GoombaSquashedRects[0], m_CharactersSpriteSheet), 0.5f);
+
+    // Load Koopa Troopa frames
+    for (size_t i = 0; i < KoopaTroopaRects.size(); ++i)
+    {
+      m_KoopaFrames[i] = makeFrame(KoopaTroopaRects[i], m_CharactersSpriteSheet);
+    }
+
+    // Make animation clips for Koopa Troopa
+    m_KoopaWalkingAnimationClip = std::make_shared<PicoEngine::AnimationClip>("KoopaWalking", true);
+    m_KoopaWalkingAnimationClip->AddFrame(m_KoopaFrames[0], 0.12f);
+    m_KoopaWalkingAnimationClip->AddFrame(m_KoopaFrames[1], 0.12f);
+
+    m_KoopaSquashedAnimationClip = std::make_shared<PicoEngine::AnimationClip>("Squashed", false);
+    m_KoopaSquashedAnimationClip->AddFrame(makeFrame(KoopaTroopaSquashedRects[0], m_CharactersSpriteSheet), 0.5f);
 
     // Camera setup
     m_CameraController.SetZoomLevel(10.0f);
@@ -290,6 +311,35 @@ public:
         {
           goombaScript->Loop(entity, deltaTime);
         });
+
+    // Koopa Troopa
+    m_Koopa = m_Scene.CreateEntity("KoopaTroopa");
+
+    m_Koopa.AddComponent<EnemyComponent>(EnemyType::KoopaTroopa);
+
+    auto &koopaTransform = m_Koopa.GetComponent<PicoEngine::TransformComponent>();
+    koopaTransform.SetPosition({35.0f, 3.0f, 0.0f});
+
+    m_Koopa.AddComponent<PicoEngine::BoxCollider2DComponent>(glm::vec2{1.0f, 1.0f}, false);
+    m_Koopa.AddComponent<PicoEngine::RigidBody2DComponent>(PicoEngine::BodyType::Dynamic);
+
+    m_Koopa.AddComponent<PicoEngine::SpriteRendererComponent>(m_KoopaFrames[0]);
+
+    auto &koopaAnimator = m_Koopa.AddComponent<PicoEngine::AnimatorComponent>();
+    koopaAnimator.AddAnimation("Walking", m_KoopaWalkingAnimationClip);
+    koopaAnimator.AddAnimation("Squashed", m_KoopaSquashedAnimationClip);
+    koopaAnimator.Play("Walking");
+
+    auto koopaScript = std::make_shared<KoopaScript>();
+    m_Koopa.AddComponent<PicoEngine::ScriptComponent>(
+        [koopaScript](PicoEngine::Entity entity)
+        {
+          koopaScript->Setup(entity);
+        },
+        [koopaScript](PicoEngine::Entity entity, float deltaTime)
+        {
+          koopaScript->Loop(entity, deltaTime);
+        });
   }
 
   void OnDetach() override
@@ -404,7 +454,7 @@ private:
   // Enemies
   PicoEngine::Entity m_PiranhaPlant;
   PicoEngine::Entity m_Goomba;
-  // PicoEngine::Entity m_Koopa;
+  PicoEngine::Entity m_Koopa;
 
   // Sprite sheets
   // TODO: do they have to be shared_ptr? or can they be unique_ptr? or not pointers at all?
@@ -429,12 +479,13 @@ private:
   // Enemies animation
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_PiranhaPlantFrames;
   std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_GoombaFrames;
-  // std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_KoopaFrames;
+  std::array<std::shared_ptr<PicoEngine::SubTexture2D>, 11> m_KoopaFrames;
 
   std::shared_ptr<PicoEngine::AnimationClip> m_PiranhaPlantAnimationClip;
   std::shared_ptr<PicoEngine::AnimationClip> m_GoombaWalkingAnimationClip;
   std::shared_ptr<PicoEngine::AnimationClip> m_GoombaSquashedAnimationClip;
-  // std::shared_ptr<PicoEngine::AnimationClip> m_KoopaAnimationClip;
+  std::shared_ptr<PicoEngine::AnimationClip> m_KoopaWalkingAnimationClip;
+  std::shared_ptr<PicoEngine::AnimationClip> m_KoopaSquashedAnimationClip;
 
   // Map
   TileSet m_TileSet;
