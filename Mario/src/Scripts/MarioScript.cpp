@@ -4,21 +4,22 @@
 #include "GoombaScript.h"
 #include "KoopaScript.h"
 
-void MarioScript::Setup(PicoEngine::Entity entity)
+void MarioScript::OnCreate()
 {
   m_IsDying = false;
+  m_WasJumpHeld = false;
 }
 
-void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
+void MarioScript::OnUpdate(float deltaTime)
 {
   if (m_IsDying)
     return;
 
-  auto &rigidBody = entity.GetComponent<PicoEngine::RigidBody2DComponent>();
-  auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
+  auto &rigidBody = GetComponent<PicoEngine::RigidBody2DComponent>();
+  auto &animator = GetComponent<PicoEngine::AnimatorComponent>();
 
   // check collision with enemies
-  auto &scene = entity.GetScene();
+  auto &scene = GetScene();
   const auto &contacts = scene.GetCollisionSystem().GetContacts();
 
   for (const auto &contact : contacts)
@@ -31,12 +32,12 @@ void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
 
     // Normalize contact orientation so the normal
     // always points from Mario towards the other entity.
-    if (contact.EntityA == entity.GetHandle())
+    if (contact.EntityA == GetEntity().GetHandle())
     {
       otherHandle = contact.EntityB;
       normal = contact.Manifold.Normal;
     }
-    else if (contact.EntityB == entity.GetHandle())
+    else if (contact.EntityB == GetEntity().GetHandle())
     {
       otherHandle = contact.EntityA;
       normal = -contact.Manifold.Normal;
@@ -100,7 +101,7 @@ void MarioScript::Loop(PicoEngine::Entity entity, float deltaTime)
     }
 
     // Any other contact with a living enemy is lethal.
-    Die(entity);
+    Die(GetEntity());
     return;
   }
 

@@ -1,33 +1,52 @@
 #pragma once
 
-#include <functional>
+#include <memory>
+#include <string>
+#include <type_traits>
+#include <stdexcept>
+
+#include "Scripting/ScriptableEntity.h"
 
 namespace PicoEngine
 {
-
-  class Entity;
-
   class ScriptComponent
   {
   public:
-    using SetupFunction = std::function<void(Entity)>;
-    using LoopFunction = std::function<void(Entity, float)>;
+    using ScriptFactory = std::unique_ptr<ScriptableEntity> (*)();
 
-    ScriptComponent() = default;
-
-    ScriptComponent(SetupFunction setup, LoopFunction loop)
-        : Setup(std::move(setup)),
-          Loop(std::move(loop))
+    template <typename T>
+    void Bind()
     {
+      static_assert(std::is_base_of_v<ScriptableEntity, T>, "Script must inherit from ScriptableEntity");
+      static_assert(std::is_default_constructible_v<T>, "Script must be default constructible");
+
+      if (m_Instance)
+        throw std::logic_error("Cannot rebind an active script");
+
+      m_ScriptName = T::ScriptName;
+
+      m_Factory = []() -> std::unique_ptr<ScriptableEntity>
+      {
+        return std::make_unique<T>();
+      };
     }
 
-    bool IsInitialized() { return m_Initialized; }
-    void Initialize() { m_Initialized = true; }
+    bool IsBound() const
+    {
+      return m_Factory != nullptr;
+    }
 
-    SetupFunction Setup;
-    LoopFunction Loop;
+    const std::string &GetScriptName() const
+    {
+      return m_ScriptName;
+    }
 
   private:
-    bool m_Initialized = false;
+    std::string m_ScriptName;
+
+    ScriptFactory m_Factory = nullptr;
+    std::unique_ptr<ScriptableEntity> m_Instance;
+
+    friend class Scene;
   };
 }

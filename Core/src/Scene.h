@@ -32,6 +32,8 @@ namespace PicoEngine
     void OnUpdate(float deltaTime);
     void Render(Renderer2D &renderer2D);
 
+    void OnRuntimeStop();
+
     void RenderCollisionDebug(Renderer2D &renderer, const RendererDebugSettings &settings);
 
     void SetStaticCollisionProvider(const IStaticCollisionProvider2D *provider)

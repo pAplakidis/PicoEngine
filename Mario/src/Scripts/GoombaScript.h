@@ -2,11 +2,13 @@
 
 #include "PicoEngine.h"
 
-class GoombaScript
+class GoombaScript : public PicoEngine::ScriptableEntity
 {
 public:
-  void Setup(PicoEngine::Entity entity);
-  void Loop(PicoEngine::Entity entity, float deltaTime);
+  static constexpr const char *ScriptName = "GoombaScript";
+
+  void OnCreate() override;
+  void OnUpdate(float deltaTime) override;
 
   static void Die(PicoEngine::Entity entity);
 

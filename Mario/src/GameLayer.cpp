@@ -207,31 +207,7 @@ void GameLayer::OnAttach()
   animator.AddAnimation("Death", m_DeathAnimationClip);
   animator.Play("Idle");
 
-  auto marioScript = std::make_shared<MarioScript>();
-  m_Mario.AddComponent<PicoEngine::ScriptComponent>(
-      [marioScript](PicoEngine::Entity entity)
-      {
-        marioScript->Setup(entity);
-      },
-      [marioScript](PicoEngine::Entity entity, float deltaTime)
-      {
-        marioScript->Loop(entity, deltaTime);
-      });
-
-  // TODO:
-  // give ScriptComponent a templated helper : auto &script = mario.AddComponent<ScriptComponent>();
-  // script.Bind<MarioScript>();
-  // Then MarioScript could simply be : class MarioScript
-  // {
-  // public:
-  //   void Setup(PicoEngine::Entity entity)
-  //   {
-  //   }
-
-  //   void Loop(PicoEngine::Entity entity, float dt)
-  //   {
-  //   }
-  // };
+  m_Mario.AddComponent<PicoEngine::ScriptComponent>().Bind<MarioScript>();
 
   auto block = m_Scene.CreateEntity("CollisionTestBlock");
   auto &blockTransform = block.GetComponent<PicoEngine::TransformComponent>();
@@ -274,16 +250,7 @@ void GameLayer::OnAttach()
   goombaAnimator.AddAnimation("Squashed", m_GoombaSquashedAnimationClip);
   goombaAnimator.Play("Walking");
 
-  auto goombaScript = std::make_shared<GoombaScript>();
-  m_Goomba.AddComponent<PicoEngine::ScriptComponent>(
-      [goombaScript](PicoEngine::Entity entity)
-      {
-        goombaScript->Setup(entity);
-      },
-      [goombaScript](PicoEngine::Entity entity, float deltaTime)
-      {
-        goombaScript->Loop(entity, deltaTime);
-      });
+  m_Goomba.AddComponent<PicoEngine::ScriptComponent>().Bind<GoombaScript>();
 
   // Koopa Troopa
   m_Koopa = m_Scene.CreateEntity("KoopaTroopa");
@@ -303,16 +270,7 @@ void GameLayer::OnAttach()
   koopaAnimator.AddAnimation("Squashed", m_KoopaSquashedAnimationClip);
   koopaAnimator.Play("Walking");
 
-  auto koopaScript = std::make_shared<KoopaScript>();
-  m_Koopa.AddComponent<PicoEngine::ScriptComponent>(
-      [koopaScript](PicoEngine::Entity entity)
-      {
-        koopaScript->Setup(entity);
-      },
-      [koopaScript](PicoEngine::Entity entity, float deltaTime)
-      {
-        koopaScript->Loop(entity, deltaTime);
-      });
+  m_Koopa.AddComponent<PicoEngine::ScriptComponent>().Bind<KoopaScript>();
 }
 
 void GameLayer::OnDetach()

@@ -23,21 +23,19 @@ namespace PicoEngine
   {
     // 1. Update gameplay scripts
     auto view = m_Registry.view<ScriptComponent>();
-
     for (auto entityHandle : view)
     {
-      Entity entity(entityHandle, this);
       auto &script = view.get<ScriptComponent>(entityHandle);
-      if (!script.IsInitialized())
+      if (!script.IsBound())
+        continue;
+
+      if (!script.m_Instance)
       {
-        if (script.Setup)
-          script.Setup(entity);
-
-        script.Initialize();
+        script.m_Instance = script.m_Factory();
+        script.m_Instance->m_Entity = Entity(entityHandle, this);
+        script.m_Instance->OnCreate();
       }
-
-      if (script.Loop)
-        script.Loop(entity, deltaTime);
+      script.m_Instance->OnUpdate(deltaTime);
     }
 
     // 2. Fixed-step physics
@@ -70,6 +68,16 @@ namespace PicoEngine
       {
         renderer2D.DrawQuad(transform.GetTransform(), *sprite.GetTexture());
       }
+    }
+  }
+
+  void Scene::OnRuntimeStop()
+  {
+    auto view = m_Registry.view<ScriptComponent>();
+    for (auto handle : view)
+    {
+      auto &script = view.get<ScriptComponent>(handle);
+      script.m_Instance.reset();
     }
   }
 

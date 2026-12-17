@@ -8,18 +8,17 @@
 
 #include "PicoEngine.h"
 
-class MarioScript
+class MarioScript : public PicoEngine::ScriptableEntity
 {
 public:
-  explicit MarioScript()
-  {
-  }
-
-  void Setup(PicoEngine::Entity entity);
-  void Loop(PicoEngine::Entity entity, float deltaTime);
+  static constexpr const char *ScriptName = "MarioScript";
 
   // custom methods
   void Die(PicoEngine::Entity entity);
+
+protected:
+  void OnCreate() override;
+  void OnUpdate(float deltaTime) override;
 
 private:
   bool m_WasJumpHeld = false;

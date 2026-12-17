@@ -4,13 +4,11 @@
 
 #include <cmath>
 
-void KoopaScript::Setup(PicoEngine::Entity entity)
+void KoopaScript::OnCreate()
 {
-  auto &transform =
-      entity.GetComponent<PicoEngine::TransformComponent>();
+  auto &transform = GetComponent<PicoEngine::TransformComponent>();
 
-  auto &rigidBody =
-      entity.GetComponent<PicoEngine::RigidBody2DComponent>();
+  auto &rigidBody = GetComponent<PicoEngine::RigidBody2DComponent>();
 
   m_StartX = transform.GetPosition().x;
   m_Direction = -1.0f;
@@ -21,15 +19,15 @@ void KoopaScript::Setup(PicoEngine::Entity entity)
   rigidBody.SetVelocity(velocity);
 }
 
-void KoopaScript::Loop(PicoEngine::Entity entity, float deltaTime)
+void KoopaScript::OnUpdate(float deltaTime)
 {
-  const auto &enemy = entity.GetComponent<EnemyComponent>();
+  const auto &enemy = GetComponent<EnemyComponent>();
 
   if (enemy.IsDefeated)
     return;
 
-  auto &transform = entity.GetComponent<PicoEngine::TransformComponent>();
-  auto &rigidBody = entity.GetComponent<PicoEngine::RigidBody2DComponent>();
+  auto &transform = GetComponent<PicoEngine::TransformComponent>();
+  auto &rigidBody = GetComponent<PicoEngine::RigidBody2DComponent>();
 
   const float x = transform.GetPosition().x;
   glm::vec2 velocity = rigidBody.GetVelocity();
@@ -56,7 +54,7 @@ void KoopaScript::Loop(PicoEngine::Entity entity, float deltaTime)
 
   rigidBody.SetVelocity(velocity);
 
-  auto &animator = entity.GetComponent<PicoEngine::AnimatorComponent>();
+  auto &animator = GetComponent<PicoEngine::AnimatorComponent>();
   animator.SetFlipX(m_Direction < 0.0f);
 }
 
